@@ -114,6 +114,22 @@ public class SprintGadgetResource {
     }
   }
 
+  /** Gross and net Story Point changes from estimate edits during a sprint. */
+  private static final class EstimateChange {
+    private double net;
+    private double added;
+    private double removed;
+
+    void add(double delta) {
+      net += delta;
+      if (delta > 0) {
+        added += delta;
+      } else {
+        removed -= delta;
+      }
+    }
+  }
+
   private static final java.util.logging.Logger LOG =
       java.util.logging.Logger.getLogger("com.garfieldarlene.sprintgadget");
 
@@ -450,6 +466,8 @@ public class SprintGadgetResource {
         int carriedOverIssues = 0;
         int changedEstimateIssues = 0;
         double changedEstimateStoryPoints = 0;
+        double addedEstimateStoryPoints = 0;
+        double removedEstimateStoryPoints = 0;
         long sprintId = invokeLong(sprint, "getId");
         long rapidViewId = invokeLong(sprint, "getRapidViewId");
         long previousSprintId = previousSprintId(sprint);
@@ -479,12 +497,14 @@ public class SprintGadgetResource {
                 carriedOverIssues++;
                 if (sp != null) carriedOver += sp;
             }
-            Double estimateDelta = storyPointDeltaDuringSprint(
+            EstimateChange estimateChange = storyPointChangeDuringSprint(
                 issue, storyPointsField, changeHistoryManager, sprintStart, sprintEnd);
-            if (estimateDelta != null) {
-                estimateDeltasByIssue.put(issue.getKey(), estimateDelta);
+            if (estimateChange != null) {
+                estimateDeltasByIssue.put(issue.getKey(), estimateChange.net);
                 changedEstimateIssues++;
-                changedEstimateStoryPoints += estimateDelta;
+                changedEstimateStoryPoints += estimateChange.net;
+                addedEstimateStoryPoints += estimateChange.added;
+                removedEstimateStoryPoints += estimateChange.removed;
             }
         }
         
@@ -533,6 +553,8 @@ public class SprintGadgetResource {
         health.addProperty("carriedOverIssues", carriedOverIssues);
         health.addProperty("changedEstimateIssues", changedEstimateIssues);
         health.addProperty("changedEstimateStoryPoints", changedEstimateStoryPoints);
+        health.addProperty("addedEstimateStoryPoints", addedEstimateStoryPoints);
+        health.addProperty("removedEstimateStoryPoints", removedEstimateStoryPoints);
         health.addProperty("completionPercent", committed > 0 ? Math.round((completed / committed) * 100) : 0);
         health.addProperty("issueCompletionPercent", totalIssues > 0 ? Math.round((completedIssues / (double) totalIssues) * 100) : 0);
         
@@ -540,17 +562,18 @@ public class SprintGadgetResource {
     }
 
     /**
-     * Returns the net Story Point change for an issue during the sprint, or {@code null} when its
-     * estimate was not edited. Multiple edits count as one changed issue and their deltas are
-     * combined, so (for example) 3 -> 5 -> 8 is reported as +5 rather than two changed stories.
+     * Returns the gross and net Story Point changes for an issue during the sprint, or {@code null}
+     * when its estimate was not edited. Multiple edits count as one changed issue. Their positive
+     * and negative deltas are accumulated separately so a round trip such as 3 -> 5 -> 3 reports
+     * two points added and two removed instead of losing both changes in a net value of zero.
      */
-    private Double storyPointDeltaDuringSprint(Issue issue, CustomField storyPointsField,
-                                                ChangeHistoryManager changeHistoryManager,
-                                                long sprintStart, long sprintEnd) {
+    private EstimateChange storyPointChangeDuringSprint(Issue issue, CustomField storyPointsField,
+                                                        ChangeHistoryManager changeHistoryManager,
+                                                        long sprintStart, long sprintEnd) {
         if (storyPointsField == null || sprintStart == 0L || sprintStart == Long.MAX_VALUE) {
             return null;
         }
-        double delta = 0;
+        EstimateChange result = new EstimateChange();
         boolean changed = false;
         List<ChangeItemBean> changes = changeHistoryManager.getChangeItemsForField(
             issue, storyPointsField.getName(), new Date(sprintStart));
@@ -562,10 +585,10 @@ public class SprintGadgetResource {
             double afterValue = after == null ? 0 : after;
             if (Double.compare(beforeValue, afterValue) != 0) {
                 changed = true;
-                delta += afterValue - beforeValue;
+                result.add(afterValue - beforeValue);
             }
         }
-        return changed ? delta : null;
+        return changed ? result : null;
     }
 
     private Double parseStoryPoints(String value) {
