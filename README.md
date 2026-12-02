@@ -16,14 +16,14 @@ A Jira Server/Data Center dashboard gadget that combines the ideas of **Sprint H
 - **Health summary cards** for:
   - Committed story points
   - Completed story points
-  - Story points added and removed during the sprint (scope change)
+  - Story points and issue counts added and removed during the sprint (scope change)
   - Issues carried over from the previous sprint and their current story points
-  - Story Point estimates changed during the sprint, with the affected issue count and net point change
+  - Story Point estimates changed during the sprint, with separate point totals added and removed
   - Blocked and flagged issue counts
   - Total/completed issue counts
   - Story-point completion percentage with a progress bar
 - **Issues by status**, grouped and collapsible, showing key, summary, type, current story points, per-issue estimate changes, assignee, priority, and blocked/flagged indicators.
-- **Per-group totals** and a sprint summary row (total SP with net estimate change, issue count, completed SP).
+- **Per-group totals** and a sprint summary row (total SP with separate estimate points added/removed, issue count, completed SP).
 - **Blocked/flagged detection** from issue links, custom fields, and labels.
 - **Auto-refresh** (every 30 seconds by default, configurable or off) that keeps the metrics live, with a last-updated timestamp and no polling while the browser tab is hidden. The interval is selectable in the gadget itself, next to the Refresh button, so it can be changed even when the gadget's configuration form is not available.
 - **Permission-aware**: all queries run as the logged-in user, so only issues that user can see are returned.
@@ -83,7 +83,7 @@ cd my-jira-gadget
 mvn package
 ```
 
-The installable plugin is written to `my-jira-gadget/target/sprint-pulse-<version>.jar`, for example `sprint-pulse-3.1.2-SNAPSHOT.jar` (an OBR file is also generated).
+The installable plugin is written to `my-jira-gadget/target/sprint-pulse-<version>.jar`, for example `sprint-pulse-4.2.0.jar` (an OBR file is also generated).
 
 ## Run a local Jira
 
@@ -156,10 +156,10 @@ The gadget uses the first custom field named **Story Points** or **Story Point E
 ### How health metrics are calculated
 
 - **Committed**: story points currently in the sprint, minus points added after sprint start, plus points removed from the sprint.
-- **Completed**: story points on issues whose status category is **Done**.
+- **Completed**: story points and issue count for issues whose status category is **Done**.
 - **Added/Removed**: read from the GreenHopper sprint report, including the story points of issues added to or removed from the sprint; issue counts come from the report's added/punted issue lists.
 - **Carryover**: current sprint issues that also retain the immediately previous sprint on the same board in their Sprint field.
-- **Estimates changed**: Story Point edits from sprint activation through closure (or now for an active sprint). The card counts each affected issue once and nets multiple edits. Each affected issue shows its signed net change beside its current value, such as `5 (+3)`, and the table total shows the overall net change, such as `19 SP (+3)`.
+- **Estimates changed**: Story Point edits from sprint activation through closure (or now for an active sprint). The card counts each affected issue once and shows gross points added and removed, so equal changes no longer disappear into a zero net value. Each affected issue still shows its signed net change beside its current value, such as `5 (+3)`, while the table total abbreviates both gross totals, such as `19 SP (+6 / -3)`.
 - **Story points** are summed from all four issue lists in the sprint report (completed, incomplete, added, removed), so points on issues that were added and then removed still count toward the added/removed metrics.
 - **Blocked**: issue has an issue link whose type name contains `block` or `imped`, or a populated custom field whose name contains `flag`, `impediment`, or `blocked`, or a `flagged`/`impediment` label.
 - **Flagged**: a populated **Flagged** or **Impediment Flag** custom field, or a `flagged`/`impediment` label.
@@ -211,7 +211,7 @@ The GitHub Actions workflow in `.github/workflows/build.yml` runs automatically 
 - **Lint** — validates the Maven project and XML descriptors, syntax-checks the gadget JavaScript, smoke-tests it against a stubbed DOM, and runs Checkstyle (report uploaded as the `checkstyle-report` artifact).
 - **Security scan** — runs Trivy against dependencies and the repository for `CRITICAL`/`HIGH` vulnerabilities and secrets.
 
-The build job then packages the plugin and uploads the JAR and OBR as the `sprint-pulse-plugin` workflow artifact. A push of a `v*` tag also creates or updates the matching GitHub release and attaches the versioned JAR under **Assets**. To repair an existing tagged release, run the workflow manually and enter its tag (for example, `v3.1.2`) in **Existing v* tag to publish**.
+The build job then packages the plugin and uploads the JAR and OBR as the `sprint-pulse-plugin` workflow artifact. A push of a `v*` tag also creates or updates the matching GitHub release and attaches the versioned JAR under **Assets**. To repair an existing tagged release, run the workflow manually and enter its tag (for example, `v4.2.0`) in **Existing v* tag to publish**.
 
 ## Development notes
 

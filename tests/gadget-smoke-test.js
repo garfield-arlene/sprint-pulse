@@ -17,8 +17,10 @@ const SPRINT_DATA = {
     sprint: { id: 5, name: 'Sprint 1', state: 'ACTIVE' },
     health: {
         committedStoryPoints: 31, completedStoryPoints: 11, addedStoryPoints: 3,
-        removedStoryPoints: 2, carriedOverStoryPoints: 8, carriedOverIssues: 2,
-        changedEstimateIssues: 2, changedEstimateStoryPoints: 3,
+        removedStoryPoints: 2, addedIssues: 1, removedIssues: 2,
+        carriedOverStoryPoints: 8, carriedOverIssues: 2,
+        changedEstimateIssues: 2, changedEstimateStoryPoints: 0,
+        addedEstimateStoryPoints: 6, removedEstimateStoryPoints: 6,
         totalIssues: 9, completedIssues: 3,
         completionPercent: 35, issueCompletionPercent: 33
     },
@@ -206,20 +208,27 @@ async function storedBoardScenario() {
         && app.elements.healthGrid.children[0].innerHTML.indexOf('health-sub') === -1,
         'committed card shows both values with only its shared label');
     assert(app.elements.healthGrid.children[1].innerHTML.indexOf('11<span') !== -1
+        && app.elements.healthGrid.children[1].innerHTML.indexOf('card-issue-count success">3<span') !== -1
         && app.elements.healthGrid.children[1].innerHTML.indexOf('Completed') !== -1
         && app.elements.healthGrid.children[1].innerHTML.indexOf('35<span') !== -1
         && app.elements.healthGrid.children[1].innerHTML.indexOf('Completion') === -1
-        && app.elements.healthGrid.children[1].innerHTML.indexOf('health-sub') === -1,
-        'completion card shows both values with only its shared label');
+        && app.elements.healthGrid.children[1].innerHTML.indexOf('card-issue-count')
+            < app.elements.healthGrid.children[1].innerHTML.indexOf('Completed'),
+        'completion card centers a prominent issue count above its title');
     assert(app.elements.healthGrid.children[2].innerHTML.indexOf('3<span') !== -1
         && app.elements.healthGrid.children[2].innerHTML.indexOf('Added') !== -1
+        && app.elements.healthGrid.children[2].innerHTML.indexOf('1 issue') !== -1
         && app.elements.healthGrid.children[2].innerHTML.indexOf('2<span') !== -1
-        && app.elements.healthGrid.children[2].innerHTML.indexOf('Removed') !== -1,
-        'scope change card shows added and removed story points');
-    assert(app.elements.healthGrid.children[3].innerHTML.indexOf('2<span') !== -1
-        && app.elements.healthGrid.children[3].innerHTML.indexOf('+3<span') !== -1
-        && app.elements.healthGrid.children[3].innerHTML.indexOf('Estimates Changed') !== -1,
-        'estimate change card shows changed issues and net story-point delta');
+        && app.elements.healthGrid.children[2].innerHTML.indexOf('Removed') !== -1
+        && app.elements.healthGrid.children[2].innerHTML.indexOf('2 issues') !== -1,
+        'scope change card shows added and removed story points and issue counts');
+    assert((app.elements.healthGrid.children[3].innerHTML.match(/>6<span/g) || []).length === 2
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('Added') !== -1
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('Removed') !== -1
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('card-issue-count warning">2<span') !== -1
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('card-issue-count')
+            < app.elements.healthGrid.children[3].innerHTML.indexOf('Estimates Changed'),
+        'estimate change card preserves equal point totals and centers its issue count above the title');
     assert(app.elements.healthGrid.children[4].innerHTML.indexOf('2<span') !== -1
         && app.elements.healthGrid.children[4].innerHTML.indexOf('8 Story Points') !== -1,
         'carryover card shows issue and story-point counts');
@@ -233,8 +242,8 @@ async function storedBoardScenario() {
         'changed issue shows its current story points and signed estimate delta');
     assert(app.elements.issuesBody.innerHTML.indexOf('2 <span class="estimate-delta">') === -1,
         'unchanged issue does not show an estimate delta');
-    assert(app.elements.issuesBody.innerHTML.indexOf('7 SP <span class="estimate-delta">(+3)</span>') !== -1,
-        'summary total shows the net estimate delta');
+    assert(app.elements.issuesBody.innerHTML.indexOf('7 SP <span class="estimate-delta">(+6 / -6)</span>') !== -1,
+        'summary total shows separate added and removed estimate points');
     assert(app.activeIntervals().length === 1, 'exactly one auto-refresh timer registered');
     assert(app.activeIntervals()[0].delay === 30000,
         'timer delay is 30000ms (got ' + app.activeIntervals()[0].delay + ')');
