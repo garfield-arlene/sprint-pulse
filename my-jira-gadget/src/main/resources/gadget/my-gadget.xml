@@ -576,7 +576,7 @@
                             var blockedIssues = countFlaggedIssues(data.issuesByStatus, 'blocked');
                             var flaggedIssues = countFlaggedIssues(data.issuesByStatus, 'flagged');
                             renderHealth(data.health, data.sprint, blockedIssues, flaggedIssues);
-                            renderTable(data.issuesByStatus, data.sprint);
+                            renderTable(data.issuesByStatus, data.sprint, data.health);
                             markUpdated();
                             startAutoRefresh();
                             gadgets.window.adjustHeight();
@@ -706,7 +706,7 @@
                         progressPercent.textContent = pct + '% Complete (' + completedIssues + '/' + totalIssues + ' issues)';
                     }
 
-                    function renderTable(issuesByStatus, sprint) {
+                    function renderTable(issuesByStatus, sprint, health) {
                         if (!showTable) {
                             tableSection.style.display = 'none';
                             return;
@@ -732,11 +732,10 @@
                         var changedEstimateIssues = allIssues.filter(function(issue) {
                             return typeof issue.estimateDelta === 'number' && isFinite(issue.estimateDelta);
                         });
-                        var totalEstimateDelta = changedEstimateIssues.reduce(function(sum, issue) {
-                            return sum + issue.estimateDelta;
-                        }, 0);
-                        var totalEstimateDeltaHtml = changedEstimateIssues.length
-                            ? ' <span class="estimate-delta">(' + formatSignedNumber(totalEstimateDelta) + ')</span>'
+                        var totalEstimateAdded = health && health.addedEstimateStoryPoints || 0;
+                        var totalEstimateRemoved = health && health.removedEstimateStoryPoints || 0;
+                        var totalEstimateChangeHtml = changedEstimateIssues.length
+                            ? ' <span class="estimate-delta">(' + formatSignedNumber(totalEstimateAdded) + ' added / ' + formatSignedNumber(-totalEstimateRemoved) + ' removed)</span>'
                             : '';
 
                         statuses.forEach(function(status) {
@@ -750,7 +749,7 @@
                         }).reduce(function(sum, i){ return sum + (i.storyPoints || 0); }, 0);
                         rows.push('<tr class="summary-row">' +
                             '<td colspan="3">Total</td>' +
-                            '<td style="text-align:right;">' + formatNumber(totalSp) + ' SP' + totalEstimateDeltaHtml + '</td>' +
+                            '<td style="text-align:right;">' + formatNumber(totalSp) + ' SP' + totalEstimateChangeHtml + '</td>' +
                             '<td>' + allIssues.length + ' issues</td>' +
                             '<td>' + formatNumber(completedSP) + ' SP done</td>' +
                             '<td></td>' +

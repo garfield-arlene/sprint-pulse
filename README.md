@@ -23,7 +23,7 @@ A Jira Server/Data Center dashboard gadget that combines the ideas of **Sprint H
   - Total/completed issue counts
   - Story-point completion percentage with a progress bar
 - **Issues by status**, grouped and collapsible, showing key, summary, type, current story points, per-issue estimate changes, assignee, priority, and blocked/flagged indicators.
-- **Per-group totals** and a sprint summary row (total SP with net estimate change, issue count, completed SP).
+- **Per-group totals** and a sprint summary row (total SP with separate estimate points added/removed, issue count, completed SP).
 - **Blocked/flagged detection** from issue links, custom fields, and labels.
 - **Auto-refresh** (every 30 seconds by default, configurable or off) that keeps the metrics live, with a last-updated timestamp and no polling while the browser tab is hidden. The interval is selectable in the gadget itself, next to the Refresh button, so it can be changed even when the gadget's configuration form is not available.
 - **Permission-aware**: all queries run as the logged-in user, so only issues that user can see are returned.
@@ -159,7 +159,7 @@ The gadget uses the first custom field named **Story Points** or **Story Point E
 - **Completed**: story points and issue count for issues whose status category is **Done**.
 - **Added/Removed**: read from the GreenHopper sprint report, including the story points of issues added to or removed from the sprint; issue counts come from the report's added/punted issue lists.
 - **Carryover**: current sprint issues that also retain the immediately previous sprint on the same board in their Sprint field.
-- **Estimates changed**: Story Point edits from sprint activation through closure (or now for an active sprint). The card counts each affected issue once and shows gross points added and removed, so equal changes no longer disappear into a zero net value. Each affected issue still shows its signed net change beside its current value, such as `5 (+3)`, and the table total shows the overall net change, such as `19 SP (+3)`.
+- **Estimates changed**: Story Point edits from sprint activation through closure (or now for an active sprint). The card counts each affected issue once and shows gross points added and removed, so equal changes no longer disappear into a zero net value. Each affected issue still shows its signed net change beside its current value, such as `5 (+3)`, while the table total shows both gross totals, such as `19 SP (+6 added / -3 removed)`.
 - **Story points** are summed from all four issue lists in the sprint report (completed, incomplete, added, removed), so points on issues that were added and then removed still count toward the added/removed metrics.
 - **Blocked**: issue has an issue link whose type name contains `block` or `imped`, or a populated custom field whose name contains `flag`, `impediment`, or `blocked`, or a `flagged`/`impediment` label.
 - **Flagged**: a populated **Flagged** or **Impediment Flag** custom field, or a `flagged`/`impediment` label.
