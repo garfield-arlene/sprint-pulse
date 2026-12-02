@@ -17,8 +17,10 @@ const SPRINT_DATA = {
     sprint: { id: 5, name: 'Sprint 1', state: 'ACTIVE' },
     health: {
         committedStoryPoints: 31, completedStoryPoints: 11, addedStoryPoints: 3,
-        removedStoryPoints: 2, carriedOverStoryPoints: 8, carriedOverIssues: 2,
-        changedEstimateIssues: 2, changedEstimateStoryPoints: 3,
+        removedStoryPoints: 2, addedIssues: 1, removedIssues: 2,
+        carriedOverStoryPoints: 8, carriedOverIssues: 2,
+        changedEstimateIssues: 2, changedEstimateStoryPoints: 0,
+        addedEstimateStoryPoints: 6, removedEstimateStoryPoints: 6,
         totalIssues: 9, completedIssues: 3,
         completionPercent: 35, issueCompletionPercent: 33
     },
@@ -206,20 +208,24 @@ async function storedBoardScenario() {
         && app.elements.healthGrid.children[0].innerHTML.indexOf('health-sub') === -1,
         'committed card shows both values with only its shared label');
     assert(app.elements.healthGrid.children[1].innerHTML.indexOf('11<span') !== -1
+        && app.elements.healthGrid.children[1].innerHTML.indexOf('3 issues') !== -1
         && app.elements.healthGrid.children[1].innerHTML.indexOf('Completed') !== -1
         && app.elements.healthGrid.children[1].innerHTML.indexOf('35<span') !== -1
-        && app.elements.healthGrid.children[1].innerHTML.indexOf('Completion') === -1
-        && app.elements.healthGrid.children[1].innerHTML.indexOf('health-sub') === -1,
-        'completion card shows both values with only its shared label');
+        && app.elements.healthGrid.children[1].innerHTML.indexOf('Completion') === -1,
+        'completion card shows story points, completed issues, and percentage with its shared label');
     assert(app.elements.healthGrid.children[2].innerHTML.indexOf('3<span') !== -1
         && app.elements.healthGrid.children[2].innerHTML.indexOf('Added') !== -1
+        && app.elements.healthGrid.children[2].innerHTML.indexOf('1 issue') !== -1
         && app.elements.healthGrid.children[2].innerHTML.indexOf('2<span') !== -1
-        && app.elements.healthGrid.children[2].innerHTML.indexOf('Removed') !== -1,
-        'scope change card shows added and removed story points');
-    assert(app.elements.healthGrid.children[3].innerHTML.indexOf('2<span') !== -1
-        && app.elements.healthGrid.children[3].innerHTML.indexOf('+3<span') !== -1
+        && app.elements.healthGrid.children[2].innerHTML.indexOf('Removed') !== -1
+        && app.elements.healthGrid.children[2].innerHTML.indexOf('2 issues') !== -1,
+        'scope change card shows added and removed story points and issue counts');
+    assert((app.elements.healthGrid.children[3].innerHTML.match(/>6<span/g) || []).length === 2
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('Added') !== -1
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('Removed') !== -1
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('2 issues') !== -1
         && app.elements.healthGrid.children[3].innerHTML.indexOf('Estimates Changed') !== -1,
-        'estimate change card shows changed issues and net story-point delta');
+        'estimate change card preserves equal added and removed story-point totals');
     assert(app.elements.healthGrid.children[4].innerHTML.indexOf('2<span') !== -1
         && app.elements.healthGrid.children[4].innerHTML.indexOf('8 Story Points') !== -1,
         'carryover card shows issue and story-point counts');
