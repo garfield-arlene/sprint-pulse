@@ -242,7 +242,7 @@ async function storedBoardScenario() {
         'changed issue shows its current story points and signed estimate delta');
     assert(app.elements.issuesBody.innerHTML.indexOf('2 <span class="estimate-delta">') === -1,
         'unchanged issue does not show an estimate delta');
-    assert(app.elements.issuesBody.innerHTML.indexOf('7 SP <span class="estimate-delta">(+6 added / -6 removed)</span>') !== -1,
+    assert(app.elements.issuesBody.innerHTML.indexOf('7 SP <span class="estimate-delta">(+6 / -6)</span>') !== -1,
         'summary total shows separate added and removed estimate points');
     assert(app.activeIntervals().length === 1, 'exactly one auto-refresh timer registered');
     assert(app.activeIntervals()[0].delay === 30000,

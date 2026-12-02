@@ -735,7 +735,7 @@
                         var totalEstimateAdded = health && health.addedEstimateStoryPoints || 0;
                         var totalEstimateRemoved = health && health.removedEstimateStoryPoints || 0;
                         var totalEstimateChangeHtml = changedEstimateIssues.length
-                            ? ' <span class="estimate-delta">(' + formatSignedNumber(totalEstimateAdded) + ' added / ' + formatSignedNumber(-totalEstimateRemoved) + ' removed)</span>'
+                            ? ' <span class="estimate-delta">(' + formatSignedNumber(totalEstimateAdded) + ' / ' + formatSignedNumber(-totalEstimateRemoved) + ')</span>'
                             : '';
 
                         statuses.forEach(function(status) {
