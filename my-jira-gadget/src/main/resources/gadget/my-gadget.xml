@@ -79,8 +79,11 @@
                 .paired-metric { flex: 1; min-width: 0; }
                 .paired-metric + .paired-metric { border-left: 1px solid #dfe1e6; }
                 .paired-metric .health-value { font-size: 22px; }
+                .card-issue-count { font-size: 18px; font-weight: 700; line-height: 1.2; text-align: center; }
+                .card-issue-count.warning { color: #ff8b00; }
+                .card-issue-count.success { color: #00875a; }
                 .committed-card, .completion-card, .estimate-change-card { display: flex; flex-direction: column; }
-                .committed-card > .health-label, .completion-card > .health-label, .estimate-change-card > .health-sub { margin-top: auto; padding-top: 8px; }
+                .committed-card > .health-label, .completion-card > .card-issue-count, .estimate-change-card > .card-issue-count { margin-top: auto; padding-top: 8px; }
                 
                 /* Progress bar */
                 .progress-container { margin-top: 12px; }
@@ -641,12 +644,12 @@
                                     '<div class="paired-values">' +
                                         '<div class="paired-metric">' +
                                             '<div class="health-value success">' + card.completed + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">SP</span></div>' +
-                                            '<div class="health-sub">' + card.completedIssues + ' ' + (card.completedIssues === 1 ? 'issue' : 'issues') + '</div>' +
                                         '</div>' +
                                         '<div class="paired-metric">' +
                                             '<div class="health-value ' + card.percentageClass + '">' + card.percentage + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">%</span></div>' +
                                         '</div>' +
                                     '</div>' +
+                                    '<div class="card-issue-count success">' + card.completedIssues + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">' + (card.completedIssues === 1 ? 'issue' : 'issues') + '</span></div>' +
                                     '<div class="health-label">Completed</div>';
                                 healthGrid.appendChild(div);
                                 return;
@@ -683,7 +686,8 @@
                                             '<div class="health-label">Removed</div>' +
                                         '</div>' +
                                     '</div>' +
-                                    '<div class="health-sub">Estimates Changed &middot; ' + card.issues + ' ' + (card.issues === 1 ? 'issue' : 'issues') + '</div>';
+                                    '<div class="card-issue-count ' + (card.issues > 0 ? 'warning' : 'success') + '">' + card.issues + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">' + (card.issues === 1 ? 'issue' : 'issues') + '</span></div>' +
+                                    '<div class="health-label">Estimates Changed</div>';
                                 healthGrid.appendChild(div);
                                 return;
                             }

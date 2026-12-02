@@ -208,11 +208,13 @@ async function storedBoardScenario() {
         && app.elements.healthGrid.children[0].innerHTML.indexOf('health-sub') === -1,
         'committed card shows both values with only its shared label');
     assert(app.elements.healthGrid.children[1].innerHTML.indexOf('11<span') !== -1
-        && app.elements.healthGrid.children[1].innerHTML.indexOf('3 issues') !== -1
+        && app.elements.healthGrid.children[1].innerHTML.indexOf('card-issue-count success">3<span') !== -1
         && app.elements.healthGrid.children[1].innerHTML.indexOf('Completed') !== -1
         && app.elements.healthGrid.children[1].innerHTML.indexOf('35<span') !== -1
-        && app.elements.healthGrid.children[1].innerHTML.indexOf('Completion') === -1,
-        'completion card shows story points, completed issues, and percentage with its shared label');
+        && app.elements.healthGrid.children[1].innerHTML.indexOf('Completion') === -1
+        && app.elements.healthGrid.children[1].innerHTML.indexOf('card-issue-count')
+            < app.elements.healthGrid.children[1].innerHTML.indexOf('Completed'),
+        'completion card centers a prominent issue count above its title');
     assert(app.elements.healthGrid.children[2].innerHTML.indexOf('3<span') !== -1
         && app.elements.healthGrid.children[2].innerHTML.indexOf('Added') !== -1
         && app.elements.healthGrid.children[2].innerHTML.indexOf('1 issue') !== -1
@@ -223,9 +225,10 @@ async function storedBoardScenario() {
     assert((app.elements.healthGrid.children[3].innerHTML.match(/>6<span/g) || []).length === 2
         && app.elements.healthGrid.children[3].innerHTML.indexOf('Added') !== -1
         && app.elements.healthGrid.children[3].innerHTML.indexOf('Removed') !== -1
-        && app.elements.healthGrid.children[3].innerHTML.indexOf('2 issues') !== -1
-        && app.elements.healthGrid.children[3].innerHTML.indexOf('Estimates Changed') !== -1,
-        'estimate change card preserves equal added and removed story-point totals');
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('card-issue-count warning">2<span') !== -1
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('card-issue-count')
+            < app.elements.healthGrid.children[3].innerHTML.indexOf('Estimates Changed'),
+        'estimate change card preserves equal point totals and centers its issue count above the title');
     assert(app.elements.healthGrid.children[4].innerHTML.indexOf('2<span') !== -1
         && app.elements.healthGrid.children[4].innerHTML.indexOf('8 Story Points') !== -1,
         'carryover card shows issue and story-point counts');
