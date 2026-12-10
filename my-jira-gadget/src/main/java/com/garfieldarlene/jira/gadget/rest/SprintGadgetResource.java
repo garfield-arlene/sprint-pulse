@@ -26,9 +26,11 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
@@ -468,6 +470,9 @@ public class SprintGadgetResource {
         double changedEstimateStoryPoints = 0;
         double addedEstimateStoryPoints = 0;
         double removedEstimateStoryPoints = 0;
+        // An issue whose estimate went both up and down counts on both sides.
+        int addedEstimateIssues = 0;
+        int removedEstimateIssues = 0;
         long sprintId = invokeLong(sprint, "getId");
         long rapidViewId = invokeLong(sprint, "getRapidViewId");
         long previousSprintId = previousSprintId(sprint);
@@ -481,6 +486,7 @@ public class SprintGadgetResource {
         ChangeHistoryManager changeHistoryManager = ComponentAccessor.getChangeHistoryManager();
         
         Map<String, Double> spByKey = new HashMap<>();
+        Set<String> addedKeySet = new HashSet<>();
         for (Issue issue : issues) {
             Double sp = getStoryPoints(issue, storyPointsField);
             if (sp != null) {
@@ -505,6 +511,8 @@ public class SprintGadgetResource {
                 changedEstimateStoryPoints += estimateChange.net;
                 addedEstimateStoryPoints += estimateChange.added;
                 removedEstimateStoryPoints += estimateChange.removed;
+                if (estimateChange.added > 0) addedEstimateIssues++;
+                if (estimateChange.removed > 0) removedEstimateIssues++;
             }
         }
         
@@ -516,6 +524,7 @@ public class SprintGadgetResource {
                 JsonObject addedKeys = contents.getAsJsonObject("issueKeysAddedDuringSprint");
                 Map<String, Double> reportPoints = reportEstimates(contents);
                 addedIssues = addedKeys.entrySet().size();
+                addedKeySet.addAll(addedKeys.keySet());
                 for (String key : addedKeys.keySet()) {
                     // The report covers issues that were added and later removed; the current
                     // sprint does not, so prefer the report and fall back to the sprint issues.
@@ -540,6 +549,22 @@ public class SprintGadgetResource {
         // Original commitment = what is in the sprint now, minus what was added later,
         // plus what was removed from the sprint.
         committed = Math.max(0, committed - added + removed);
+
+        // Split completed work into the original commitment and the scope added after the
+        // sprint started, so the Completed tile can show how much of each was delivered.
+        double completedCommitted = 0, completedAdded = 0;
+        int completedCommittedIssues = 0, completedAddedIssues = 0;
+        for (Issue issue : issues) {
+            if (!isDone(issue)) continue;
+            Double sp = spByKey.get(issue.getKey());
+            if (addedKeySet.contains(issue.getKey())) {
+                completedAddedIssues++;
+                if (sp != null) completedAdded += sp;
+            } else {
+                completedCommittedIssues++;
+                if (sp != null) completedCommitted += sp;
+            }
+        }
         
         health.addProperty("committedStoryPoints", committed);
         health.addProperty("completedStoryPoints", completed);
@@ -555,8 +580,16 @@ public class SprintGadgetResource {
         health.addProperty("changedEstimateStoryPoints", changedEstimateStoryPoints);
         health.addProperty("addedEstimateStoryPoints", addedEstimateStoryPoints);
         health.addProperty("removedEstimateStoryPoints", removedEstimateStoryPoints);
+        health.addProperty("addedEstimateIssues", addedEstimateIssues);
+        health.addProperty("removedEstimateIssues", removedEstimateIssues);
         health.addProperty("completionPercent", committed > 0 ? Math.round((completed / committed) * 100) : 0);
         health.addProperty("issueCompletionPercent", totalIssues > 0 ? Math.round((completedIssues / (double) totalIssues) * 100) : 0);
+        health.addProperty("completedCommittedStoryPoints", completedCommitted);
+        health.addProperty("completedCommittedIssues", completedCommittedIssues);
+        health.addProperty("committedCompletionPercent", committed > 0 ? Math.round((completedCommitted / committed) * 100) : 0);
+        health.addProperty("completedAddedStoryPoints", completedAdded);
+        health.addProperty("completedAddedIssues", completedAddedIssues);
+        health.addProperty("addedCompletionPercent", added > 0 ? Math.round((completedAdded / added) * 100) : 0);
         
         return health;
     }
