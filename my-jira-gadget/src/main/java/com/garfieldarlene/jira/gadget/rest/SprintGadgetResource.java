@@ -470,6 +470,9 @@ public class SprintGadgetResource {
         double changedEstimateStoryPoints = 0;
         double addedEstimateStoryPoints = 0;
         double removedEstimateStoryPoints = 0;
+        // An issue whose estimate went both up and down counts on both sides.
+        int addedEstimateIssues = 0;
+        int removedEstimateIssues = 0;
         long sprintId = invokeLong(sprint, "getId");
         long rapidViewId = invokeLong(sprint, "getRapidViewId");
         long previousSprintId = previousSprintId(sprint);
@@ -508,6 +511,8 @@ public class SprintGadgetResource {
                 changedEstimateStoryPoints += estimateChange.net;
                 addedEstimateStoryPoints += estimateChange.added;
                 removedEstimateStoryPoints += estimateChange.removed;
+                if (estimateChange.added > 0) addedEstimateIssues++;
+                if (estimateChange.removed > 0) removedEstimateIssues++;
             }
         }
         
@@ -575,6 +580,8 @@ public class SprintGadgetResource {
         health.addProperty("changedEstimateStoryPoints", changedEstimateStoryPoints);
         health.addProperty("addedEstimateStoryPoints", addedEstimateStoryPoints);
         health.addProperty("removedEstimateStoryPoints", removedEstimateStoryPoints);
+        health.addProperty("addedEstimateIssues", addedEstimateIssues);
+        health.addProperty("removedEstimateIssues", removedEstimateIssues);
         health.addProperty("completionPercent", committed > 0 ? Math.round((completed / committed) * 100) : 0);
         health.addProperty("issueCompletionPercent", totalIssues > 0 ? Math.round((completedIssues / (double) totalIssues) * 100) : 0);
         health.addProperty("completedCommittedStoryPoints", completedCommitted);

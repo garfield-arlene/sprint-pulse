@@ -18,7 +18,7 @@ A Jira Server/Data Center dashboard gadget that combines the ideas of **Sprint H
   - Completed work, split into the original commitment and scope added during the sprint, each with story points, issue count and completion percentage
   - Story points and issue counts added and removed during the sprint (scope change)
   - Issues carried over from the previous sprint and their current story points
-  - Story Point estimates changed during the sprint, with separate point totals added and removed
+  - Story Point estimates changed during the sprint, with separate point totals and issue counts for increases and decreases
   - Blocked and flagged issue counts
   - Total/completed issue counts
   - Story-point completion percentage with a progress bar
@@ -160,7 +160,7 @@ The gadget uses the first custom field named **Story Points** or **Story Point E
   The Completed card splits them in two. **Committed** counts done issues that were in the sprint at its start, and its percentage is their points out of the Committed figure. **Scope Change** counts done issues that the sprint report lists as added after the sprint started, and its percentage is their points out of the Added figure. It shows a dash when nothing was added.
 - **Added/Removed**: read from the GreenHopper sprint report, including the story points of issues added to or removed from the sprint; issue counts come from the report's added/punted issue lists.
 - **Carryover**: current sprint issues that also retain the immediately previous sprint on the same board in their Sprint field.
-- **Estimates changed**: Story Point edits from sprint activation through closure (or now for an active sprint). The card counts each affected issue once and shows gross points added and removed, so equal changes no longer disappear into a zero net value. Each affected issue still shows its signed net change beside its current value, such as `5 (+3)`, while the table total abbreviates both gross totals, such as `19 SP (+6 / -3)`.
+- **Estimates changed**: Story Point edits from sprint activation through closure (or now for an active sprint). The card shows gross points added and removed, each with the number of issues whose estimate went up or down (an issue with both an increase and a decrease counts on both sides), so equal changes no longer disappear into a zero net value. Each affected issue still shows its signed net change beside its current value, such as `5 (+3)`, while the table total abbreviates both gross totals, such as `19 SP (+6 / -3)`.
 - **Story points** are summed from all four issue lists in the sprint report (completed, incomplete, added, removed), so points on issues that were added and then removed still count toward the added/removed metrics.
 - **Blocked**: issue has an issue link whose type name contains `block` or `imped`, or a populated custom field whose name contains `flag`, `impediment`, or `blocked`, or a `flagged`/`impediment` label.
 - **Flagged**: a populated **Flagged** or **Impediment Flag** custom field, or a `flagged`/`impediment` label.

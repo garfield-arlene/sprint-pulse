@@ -21,6 +21,7 @@ const SPRINT_DATA = {
         carriedOverStoryPoints: 8, carriedOverIssues: 2,
         changedEstimateIssues: 2, changedEstimateStoryPoints: 0,
         addedEstimateStoryPoints: 6, removedEstimateStoryPoints: 6,
+        addedEstimateIssues: 2, removedEstimateIssues: 1,
         totalIssues: 9, completedIssues: 3,
         completionPercent: 35, issueCompletionPercent: 33,
         completedCommittedStoryPoints: 8, completedCommittedIssues: 2, committedCompletionPercent: 26,
@@ -230,10 +231,12 @@ async function storedBoardScenario() {
     assert((app.elements.healthGrid.children[3].innerHTML.match(/>6<span/g) || []).length === 2
         && app.elements.healthGrid.children[3].innerHTML.indexOf('Added') !== -1
         && app.elements.healthGrid.children[3].innerHTML.indexOf('Removed') !== -1
-        && app.elements.healthGrid.children[3].innerHTML.indexOf('card-issue-count warning">2<span') !== -1
-        && app.elements.healthGrid.children[3].innerHTML.indexOf('>Estimates Changed<')
-            < app.elements.healthGrid.children[3].innerHTML.indexOf('card-issue-count'),
-        'estimate change card preserves equal point totals and shows its issue count under its title bar');
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('>2 issues<') !== -1
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('>1 issue<') !== -1
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('>2 issues<')
+            < app.elements.healthGrid.children[3].innerHTML.indexOf('>1 issue<')
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('card-issue-count') === -1,
+        'estimate change card preserves equal point totals and shows added and removed issue counts');
     assert(app.elements.healthGrid.children[4].innerHTML.indexOf('2<span') !== -1
         && app.elements.healthGrid.children[4].innerHTML.indexOf('8 Story Points') !== -1,
         'carryover card shows issue and story-point counts');

@@ -80,10 +80,6 @@
                 .paired-metric { flex: 1; min-width: 0; }
                 .paired-metric + .paired-metric { border-left: 1px solid #dfe1e6; }
                 .paired-metric .health-value { font-size: 22px; }
-                .card-issue-count { font-size: 18px; font-weight: 700; line-height: 1.2; text-align: center; }
-                .card-issue-count.warning { color: #ff8b00; }
-                .card-issue-count.success { color: #00875a; }
-                .estimate-change-card > .card-issue-count { padding-top: 8px; }
                 .completion-rows { text-align: left; }
                 .completion-row + .completion-row { margin-top: 12px; }
                 .completion-row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -625,6 +621,8 @@
                         var changedEstimateIssues = health.changedEstimateIssues || 0;
                         var addedEstimateStoryPoints = health.addedEstimateStoryPoints || 0;
                         var removedEstimateStoryPoints = health.removedEstimateStoryPoints || 0;
+                        var addedEstimateIssues = health.addedEstimateIssues || 0;
+                        var removedEstimateIssues = health.removedEstimateIssues || 0;
                         var pct = health.completionPercent || 0;
                         var issuePct = health.issueCompletionPercent || 0;
                         var completedCommitted = health.completedCommittedStoryPoints || 0;
@@ -643,7 +641,7 @@
                                 { label: 'Scope Change', points: completedAdded, issues: completedAddedIssues, percentage: addedPct, hasScope: added > 0 || addedIssues > 0 }
                             ] },
                             { type: 'scopeChange', added: formatNumber(added), removed: formatNumber(removed), addedIssues: addedIssues, removedIssues: removedIssues },
-                            { type: 'estimateChange', issues: changedEstimateIssues, added: formatNumber(addedEstimateStoryPoints), removed: formatNumber(removedEstimateStoryPoints) },
+                            { type: 'estimateChange', added: formatNumber(addedEstimateStoryPoints), removed: formatNumber(removedEstimateStoryPoints), addedIssues: addedEstimateIssues, removedIssues: removedEstimateIssues },
                             { label: 'Carryover', value: carriedOverIssues, unit: carriedOverIssues === 1 ? 'issue' : 'issues', class: carriedOverIssues > 0 ? 'warning' : 'success', sub: formatNumber(carriedOver) + ' Story Points' },
                             { label: 'Blocked', value: blockedIssues || 0, unit: blockedIssues === 1 ? 'issue' : 'issues', class: blockedIssues > 0 ? 'warning' : 'success', sub: formatNumber(blocked.points) + ' Story Points' },
                             { label: 'Flagged', value: flaggedIssues || 0, unit: flaggedIssues === 1 ? 'issue' : 'issues', class: flaggedIssues > 0 ? 'warning' : 'success', sub: formatNumber(flagged.points) + ' Story Points' }
@@ -719,13 +717,14 @@
                                         '<div class="paired-metric">' +
                                             '<div class="health-value warning">' + card.added + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">SP</span></div>' +
                                             '<div class="health-label">Added</div>' +
+                                            '<div class="health-sub">' + card.addedIssues + ' ' + (card.addedIssues === 1 ? 'issue' : 'issues') + '</div>' +
                                         '</div>' +
                                         '<div class="paired-metric">' +
                                             '<div class="health-value primary">' + card.removed + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">SP</span></div>' +
                                             '<div class="health-label">Removed</div>' +
+                                            '<div class="health-sub">' + card.removedIssues + ' ' + (card.removedIssues === 1 ? 'issue' : 'issues') + '</div>' +
                                         '</div>' +
-                                    '</div>' +
-                                    '<div class="card-issue-count ' + (card.issues > 0 ? 'warning' : 'success') + '">' + card.issues + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">' + (card.issues === 1 ? 'issue' : 'issues') + '</span></div>';
+                                    '</div>';
                                 healthGrid.appendChild(div);
                                 return;
                             }
