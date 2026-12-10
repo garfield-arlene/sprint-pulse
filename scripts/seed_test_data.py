@@ -40,14 +40,18 @@ PROJECTS = [
         "name": "Sprint Pulse Test",
         # Expected gadget health for the active sprint, checked after loading.
         "expect": {"committedStoryPoints": 21, "completedStoryPoints": 8, "addedStoryPoints": 3,
-                   "removedStoryPoints": 5, "totalIssues": 6, "completedIssues": 3},
+                   "removedStoryPoints": 5, "totalIssues": 6, "completedIssues": 3,
+                   "completedCommittedStoryPoints": 8, "completedCommittedIssues": 3,
+                   "completedAddedStoryPoints": 0, "completedAddedIssues": 0},
         "plan": "sp",
     },
     {
         "key": "MOB",
         "name": "Mobile App",
         "expect": {"committedStoryPoints": 21, "completedStoryPoints": 3, "addedStoryPoints": 0,
-                   "removedStoryPoints": 0, "totalIssues": 6, "completedIssues": 1},
+                   "removedStoryPoints": 0, "totalIssues": 6, "completedIssues": 1,
+                   "completedCommittedStoryPoints": 3, "completedCommittedIssues": 1,
+                   "completedAddedStoryPoints": 0, "completedAddedIssues": 0},
         "plan": "mob",
     },
 ]

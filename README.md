@@ -15,7 +15,7 @@ A Jira Server/Data Center dashboard gadget that combines the ideas of **Sprint H
 - **Sprint picker** with dates and state (active, closed, future). The running sprint is selected by default, and at most the 20 most recent closed sprints are listed.
 - **Health summary cards** for:
   - Committed story points
-  - Completed story points
+  - Completed work, split into the original commitment and scope added during the sprint, each with story points, issue count and completion percentage
   - Story points and issue counts added and removed during the sprint (scope change)
   - Issues carried over from the previous sprint and their current story points
   - Story Point estimates changed during the sprint, with separate point totals added and removed
@@ -83,7 +83,7 @@ cd my-jira-gadget
 mvn package
 ```
 
-The installable plugin is written to `my-jira-gadget/target/sprint-pulse-<version>.jar`, for example `sprint-pulse-4.2.0.jar` (an OBR file is also generated).
+The installable plugin is written to `my-jira-gadget/target/sprint-pulse-<version>.jar`, for example `sprint-pulse-4.3.0.jar` (an OBR file is also generated).
 
 ## Run a local Jira
 
@@ -157,6 +157,7 @@ The gadget uses the first custom field named **Story Points** or **Story Point E
 
 - **Committed**: story points currently in the sprint, minus points added after sprint start, plus points removed from the sprint.
 - **Completed**: story points and issue count for issues whose status category is **Done**.
+  The Completed card splits them in two. **Committed** counts done issues that were in the sprint at its start, and its percentage is their points out of the Committed figure. **Scope Change** counts done issues that the sprint report lists as added after the sprint started, and its percentage is their points out of the Added figure. It shows a dash when nothing was added.
 - **Added/Removed**: read from the GreenHopper sprint report, including the story points of issues added to or removed from the sprint; issue counts come from the report's added/punted issue lists.
 - **Carryover**: current sprint issues that also retain the immediately previous sprint on the same board in their Sprint field.
 - **Estimates changed**: Story Point edits from sprint activation through closure (or now for an active sprint). The card counts each affected issue once and shows gross points added and removed, so equal changes no longer disappear into a zero net value. Each affected issue still shows its signed net change beside its current value, such as `5 (+3)`, while the table total abbreviates both gross totals, such as `19 SP (+6 / -3)`.
@@ -211,7 +212,7 @@ The GitHub Actions workflow in `.github/workflows/build.yml` runs automatically 
 - **Lint** — validates the Maven project and XML descriptors, syntax-checks the gadget JavaScript, smoke-tests it against a stubbed DOM, and runs Checkstyle (report uploaded as the `checkstyle-report` artifact).
 - **Security scan** — runs Trivy against dependencies and the repository for `CRITICAL`/`HIGH` vulnerabilities and secrets.
 
-The build job then packages the plugin and uploads the JAR and OBR as the `sprint-pulse-plugin` workflow artifact. A push of a `v*` tag also creates or updates the matching GitHub release and attaches the versioned JAR under **Assets**. To repair an existing tagged release, run the workflow manually and enter its tag (for example, `v4.2.0`) in **Existing v* tag to publish**.
+The build job then packages the plugin and uploads the JAR and OBR as the `sprint-pulse-plugin` workflow artifact. A push of a `v*` tag also creates or updates the matching GitHub release and attaches the versioned JAR under **Assets**. To repair an existing tagged release, run the workflow manually and enter its tag (for example, `v4.3.0`) in **Existing v* tag to publish**.
 
 ## Development notes
 

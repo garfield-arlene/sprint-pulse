@@ -22,11 +22,13 @@ const SPRINT_DATA = {
         changedEstimateIssues: 2, changedEstimateStoryPoints: 0,
         addedEstimateStoryPoints: 6, removedEstimateStoryPoints: 6,
         totalIssues: 9, completedIssues: 3,
-        completionPercent: 35, issueCompletionPercent: 33
+        completionPercent: 35, issueCompletionPercent: 33,
+        completedCommittedStoryPoints: 8, completedCommittedIssues: 2, committedCompletionPercent: 26,
+        completedAddedStoryPoints: 3, completedAddedIssues: 1, addedCompletionPercent: 100
     },
     issuesByStatus: {
-        'To Do': [{ key: 'SP-15', summary: 'Do the thing', issueType: 'Story', storyPoints: 2, statusCategory: 'new', assignee: 'a', priority: 'Medium' }],
-        'Done': [{ key: 'SP-11', summary: 'Done thing', issueType: 'Story', storyPoints: 5, estimateDelta: 3, statusCategory: 'done', assignee: 'b', priority: 'High' }]
+        'To Do': [{ key: 'SP-15', summary: 'Do the thing', issueType: 'Story', storyPoints: 2, statusCategory: 'new', assignee: 'a', priority: 'Medium', blocked: true, flagged: true }],
+        'Done': [{ key: 'SP-11', summary: 'Done thing', issueType: 'Story', storyPoints: 5, estimateDelta: 3, statusCategory: 'done', assignee: 'b', priority: 'High', flagged: true }]
     }
 };
 
@@ -207,14 +209,17 @@ async function storedBoardScenario() {
         && app.elements.healthGrid.children[0].innerHTML.indexOf('Committed') !== -1
         && app.elements.healthGrid.children[0].innerHTML.indexOf('health-sub') === -1,
         'committed card shows both values with only its shared label');
-    assert(app.elements.healthGrid.children[1].innerHTML.indexOf('11<span') !== -1
-        && app.elements.healthGrid.children[1].innerHTML.indexOf('card-issue-count success">3<span') !== -1
-        && app.elements.healthGrid.children[1].innerHTML.indexOf('Completed') !== -1
-        && app.elements.healthGrid.children[1].innerHTML.indexOf('35<span') !== -1
-        && app.elements.healthGrid.children[1].innerHTML.indexOf('Completion') === -1
-        && app.elements.healthGrid.children[1].innerHTML.indexOf('card-issue-count')
-            < app.elements.healthGrid.children[1].innerHTML.indexOf('Completed'),
-        'completion card centers a prominent issue count above its title');
+    var completionHtml = app.elements.healthGrid.children[1].innerHTML;
+    assert(completionHtml.indexOf('8 SP \u00b7 2 issues') !== -1
+        && completionHtml.indexOf('26%') !== -1
+        && completionHtml.indexOf('width:26%') !== -1
+        && completionHtml.indexOf('>Committed<') !== -1
+        && completionHtml.indexOf('3 SP \u00b7 1 issue<') !== -1
+        && completionHtml.indexOf('100%') !== -1
+        && completionHtml.indexOf('>Scope Change<') !== -1
+        && completionHtml.indexOf('>Completed<') !== -1
+        && completionHtml.indexOf('health-sub') === -1,
+        'completion card splits points, issues and percentage into committed and scope change');
     assert(app.elements.healthGrid.children[2].innerHTML.indexOf('3<span') !== -1
         && app.elements.healthGrid.children[2].innerHTML.indexOf('Added') !== -1
         && app.elements.healthGrid.children[2].innerHTML.indexOf('1 issue') !== -1
@@ -226,12 +231,20 @@ async function storedBoardScenario() {
         && app.elements.healthGrid.children[3].innerHTML.indexOf('Added') !== -1
         && app.elements.healthGrid.children[3].innerHTML.indexOf('Removed') !== -1
         && app.elements.healthGrid.children[3].innerHTML.indexOf('card-issue-count warning">2<span') !== -1
-        && app.elements.healthGrid.children[3].innerHTML.indexOf('card-issue-count')
-            < app.elements.healthGrid.children[3].innerHTML.indexOf('Estimates Changed'),
-        'estimate change card preserves equal point totals and centers its issue count above the title');
+        && app.elements.healthGrid.children[3].innerHTML.indexOf('>Estimates Changed<')
+            < app.elements.healthGrid.children[3].innerHTML.indexOf('card-issue-count'),
+        'estimate change card preserves equal point totals and shows its issue count under its title bar');
     assert(app.elements.healthGrid.children[4].innerHTML.indexOf('2<span') !== -1
         && app.elements.healthGrid.children[4].innerHTML.indexOf('8 Story Points') !== -1,
         'carryover card shows issue and story-point counts');
+    assert(app.elements.healthGrid.children[5].innerHTML.indexOf('>Blocked<') !== -1
+        && app.elements.healthGrid.children[5].innerHTML.indexOf('1<span') !== -1
+        && app.elements.healthGrid.children[5].innerHTML.indexOf('2 Story Points') !== -1,
+        'blocked card shows issue and story-point counts');
+    assert(app.elements.healthGrid.children[6].innerHTML.indexOf('>Flagged<') !== -1
+        && app.elements.healthGrid.children[6].innerHTML.indexOf('2<span') !== -1
+        && app.elements.healthGrid.children[6].innerHTML.indexOf('7 Story Points') !== -1,
+        'flagged card shows issue and story-point counts');
     assert(/^Updated /.test(app.elements.lastUpdated.textContent),
         'last-updated label populated: "' + app.elements.lastUpdated.textContent + '"');
     assert(app.elements.progressPercent.textContent.indexOf('35%') === 0,

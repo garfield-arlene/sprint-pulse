@@ -65,7 +65,8 @@
                 
                 /* Health Summary */
                 .health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-                .health-card { background: #fafbfc; border: 1px solid #dfe1e6; border-radius: 6px; padding: 16px; text-align: center; }
+                .health-card { background: #fafbfc; border: 1px solid #dfe1e6; border-radius: 6px; padding: 0 14px 14px; text-align: center; overflow: hidden; }
+                .health-title { margin: 0 -14px 12px; padding: 8px 14px; font-size: 13px; font-weight: 600; color: #172b4d; text-align: left; background: rgba(9, 30, 66, 0.04); border-bottom: 1px solid; border-bottom-color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
                 .health-card.primary { border-color: #0052cc; background: #eef3ff; }
                 .health-card.warning { border-color: #ff8b00; background: #fff4e6; }
                 .health-card.success { border-color: #00875a; background: #e4fcec; }
@@ -82,8 +83,22 @@
                 .card-issue-count { font-size: 18px; font-weight: 700; line-height: 1.2; text-align: center; }
                 .card-issue-count.warning { color: #ff8b00; }
                 .card-issue-count.success { color: #00875a; }
-                .committed-card, .completion-card, .estimate-change-card { display: flex; flex-direction: column; }
-                .committed-card > .health-label, .completion-card > .card-issue-count, .estimate-change-card > .card-issue-count { margin-top: auto; padding-top: 8px; }
+                .estimate-change-card > .card-issue-count { padding-top: 8px; }
+                .completion-rows { text-align: left; }
+                .completion-row + .completion-row { margin-top: 12px; }
+                .completion-row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+                .completion-name { font-size: 12px; font-weight: 600; color: #172b4d; white-space: nowrap; }
+                .completion-pct { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+                .completion-bar { height: 4px; background: #dfe1e6; border-radius: 2px; margin-top: 4px; overflow: hidden; }
+                .completion-bar span { display: block; height: 100%; border-radius: 2px; }
+                .completion-detail { font-size: 11px; color: #5e6c84; margin-top: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+                .completion-pct.primary { color: #0052cc; }
+                .completion-pct.warning { color: #ff8b00; }
+                .completion-pct.success { color: #00875a; }
+                .completion-pct.none { color: #a5adba; }
+                .completion-bar .primary { background: #0052cc; }
+                .completion-bar .warning { background: #ff8b00; }
+                .completion-bar .success { background: #00875a; }
                 
                 /* Progress bar */
                 .progress-container { margin-top: 12px; }
@@ -393,14 +408,17 @@
                         return issues.reduce(function(sum, issue) { return sum + (issue.storyPoints || 0); }, 0);
                     }
 
+                    // Issue count and summed story points of the issues that carry the flag.
                     function countFlaggedIssues(issuesByStatus, flag) {
-                        var count = 0;
+                        var result = { count: 0, points: 0 };
                         Object.keys(issuesByStatus || {}).forEach(function(status) {
                             issuesByStatus[status].forEach(function(issue) {
-                                if (issue[flag]) count++;
+                                if (!issue[flag]) return;
+                                result.count++;
+                                result.points += parseFloat(issue.storyPoints) || 0;
                             });
                         });
-                        return count;
+                        return result;
                     }
 
                     function getInitials(name) {
@@ -573,9 +591,9 @@
                                 showError(data.error);
                                 return;
                             }
-                            var blockedIssues = countFlaggedIssues(data.issuesByStatus, 'blocked');
-                            var flaggedIssues = countFlaggedIssues(data.issuesByStatus, 'flagged');
-                            renderHealth(data.health, data.sprint, blockedIssues, flaggedIssues);
+                            var blocked = countFlaggedIssues(data.issuesByStatus, 'blocked');
+                            var flagged = countFlaggedIssues(data.issuesByStatus, 'flagged');
+                            renderHealth(data.health, data.sprint, blocked, flagged);
                             renderTable(data.issuesByStatus, data.sprint, data.health);
                             markUpdated();
                             startAutoRefresh();
@@ -586,7 +604,8 @@
                         });
                     }
 
-                    function renderHealth(health, sprint, blockedIssues, flaggedIssues) {
+                    function renderHealth(health, sprint, blocked, flagged) {
+                        var blockedIssues = blocked.count, flaggedIssues = flagged.count;
                         if (!showHealth || !health) {
                             healthSection.style.display = 'none';
                             return;
@@ -608,24 +627,38 @@
                         var removedEstimateStoryPoints = health.removedEstimateStoryPoints || 0;
                         var pct = health.completionPercent || 0;
                         var issuePct = health.issueCompletionPercent || 0;
+                        var completedCommitted = health.completedCommittedStoryPoints || 0;
+                        var completedCommittedIssues = health.completedCommittedIssues || 0;
+                        var committedPct = health.committedCompletionPercent || 0;
+                        var completedAdded = health.completedAddedStoryPoints || 0;
+                        var completedAddedIssues = health.completedAddedIssues || 0;
+                        var addedPct = health.addedCompletionPercent || 0;
 
                         healthGrid.innerHTML = '';
 
                         var cards = [
                             { type: 'committed', storyPoints: formatNumber(committed), totalIssues: totalIssues },
-                            { type: 'completion', completed: formatNumber(completed), completedIssues: completedIssues, percentage: pct, percentageClass: pct >= 100 ? 'success' : (pct >= 70 ? 'primary' : 'warning') },
+                            { type: 'completion', parts: [
+                                { label: 'Committed', points: completedCommitted, issues: completedCommittedIssues, percentage: committedPct, hasScope: committed > 0 },
+                                { label: 'Scope Change', points: completedAdded, issues: completedAddedIssues, percentage: addedPct, hasScope: added > 0 || addedIssues > 0 }
+                            ] },
                             { type: 'scopeChange', added: formatNumber(added), removed: formatNumber(removed), addedIssues: addedIssues, removedIssues: removedIssues },
                             { type: 'estimateChange', issues: changedEstimateIssues, added: formatNumber(addedEstimateStoryPoints), removed: formatNumber(removedEstimateStoryPoints) },
                             { label: 'Carryover', value: carriedOverIssues, unit: carriedOverIssues === 1 ? 'issue' : 'issues', class: carriedOverIssues > 0 ? 'warning' : 'success', sub: formatNumber(carriedOver) + ' Story Points' },
-                            { label: 'Blocked', value: blockedIssues || 0, unit: '', class: blockedIssues > 0 ? 'warning' : 'success', sub: 'Blocked Issues' },
-                            { label: 'Flagged', value: flaggedIssues || 0, unit: '', class: flaggedIssues > 0 ? 'warning' : 'success', sub: 'Flagged Issues' }
+                            { label: 'Blocked', value: blockedIssues || 0, unit: blockedIssues === 1 ? 'issue' : 'issues', class: blockedIssues > 0 ? 'warning' : 'success', sub: formatNumber(blocked.points) + ' Story Points' },
+                            { label: 'Flagged', value: flaggedIssues || 0, unit: flaggedIssues === 1 ? 'issue' : 'issues', class: flaggedIssues > 0 ? 'warning' : 'success', sub: formatNumber(flagged.points) + ' Story Points' }
                         ];
+
+                        // Every card opens with a full-width title bar.
+                        function cardTitle(text) {
+                            return '<div class="health-title">' + text + '</div>';
+                        }
 
                         cards.forEach(function(card) {
                             var div = document.createElement('div');
                             if (card.type === 'committed') {
                                 div.className = 'health-card committed-card';
-                                div.innerHTML =
+                                div.innerHTML = cardTitle('Committed') +
                                     '<div class="paired-values">' +
                                         '<div class="paired-metric">' +
                                             '<div class="health-value primary">' + card.storyPoints + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">SP</span></div>' +
@@ -633,30 +666,37 @@
                                         '<div class="paired-metric">' +
                                             '<div class="health-value primary">' + card.totalIssues + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">' + (card.totalIssues === 1 ? 'issue' : 'issues') + '</span></div>' +
                                         '</div>' +
-                                    '</div>' +
-                                    '<div class="health-label">Committed</div>';
+                                    '</div>';
                                 healthGrid.appendChild(div);
                                 return;
                             }
                             if (card.type === 'completion') {
                                 div.className = 'health-card completion-card';
-                                div.innerHTML =
-                                    '<div class="paired-values">' +
-                                        '<div class="paired-metric">' +
-                                            '<div class="health-value success">' + card.completed + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">SP</span></div>' +
-                                        '</div>' +
-                                        '<div class="paired-metric">' +
-                                            '<div class="health-value ' + card.percentageClass + '">' + card.percentage + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">%</span></div>' +
-                                        '</div>' +
-                                    '</div>' +
-                                    '<div class="card-issue-count success">' + card.completedIssues + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">' + (card.completedIssues === 1 ? 'issue' : 'issues') + '</span></div>' +
-                                    '<div class="health-label">Completed</div>';
+                                div.innerHTML = cardTitle('Completed') +
+                                    '<div class="completion-rows">' +
+                                        card.parts.map(function(part) {
+                                            // Without any scope in a group there is nothing to complete, so show a dash.
+                                            var pctText = part.hasScope ? part.percentage + '%' : '\u2013';
+                                            var pctClass = !part.hasScope ? 'none'
+                                                : (part.percentage >= 100 ? 'success' : (part.percentage >= 70 ? 'primary' : 'warning'));
+                                            var barWidth = part.hasScope ? Math.min(part.percentage, 100) : 0;
+                                            return '<div class="completion-row">' +
+                                                '<div class="completion-row-head">' +
+                                                    '<span class="completion-name">' + part.label + '</span>' +
+                                                    '<span class="completion-pct ' + pctClass + '">' + pctText + '</span>' +
+                                                '</div>' +
+                                                '<div class="completion-bar"><span class="' + pctClass + '" style="width:' + barWidth + '%;"></span></div>' +
+                                                '<div class="completion-detail">' + formatNumber(part.points) + ' SP \u00b7 ' +
+                                                    part.issues + ' ' + (part.issues === 1 ? 'issue' : 'issues') + '</div>' +
+                                            '</div>';
+                                        }).join('') +
+                                    '</div>';
                                 healthGrid.appendChild(div);
                                 return;
                             }
                             if (card.type === 'scopeChange') {
                                 div.className = 'health-card scope-change-card';
-                                div.innerHTML =
+                                div.innerHTML = cardTitle('Scope Change') +
                                     '<div class="paired-values">' +
                                         '<div class="paired-metric">' +
                                             '<div class="health-value warning">' + card.added + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">SP</span></div>' +
@@ -668,14 +708,13 @@
                                             '<div class="health-label">Removed</div>' +
                                             '<div class="health-sub">' + card.removedIssues + ' ' + (card.removedIssues === 1 ? 'issue' : 'issues') + '</div>' +
                                         '</div>' +
-                                    '</div>' +
-                                    '<div class="health-sub">Scope Change</div>';
+                                    '</div>';
                                 healthGrid.appendChild(div);
                                 return;
                             }
                             if (card.type === 'estimateChange') {
                                 div.className = 'health-card estimate-change-card';
-                                div.innerHTML =
+                                div.innerHTML = cardTitle('Estimates Changed') +
                                     '<div class="paired-values">' +
                                         '<div class="paired-metric">' +
                                             '<div class="health-value warning">' + card.added + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">SP</span></div>' +
@@ -686,16 +725,14 @@
                                             '<div class="health-label">Removed</div>' +
                                         '</div>' +
                                     '</div>' +
-                                    '<div class="card-issue-count ' + (card.issues > 0 ? 'warning' : 'success') + '">' + card.issues + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">' + (card.issues === 1 ? 'issue' : 'issues') + '</span></div>' +
-                                    '<div class="health-label">Estimates Changed</div>';
+                                    '<div class="card-issue-count ' + (card.issues > 0 ? 'warning' : 'success') + '">' + card.issues + '<span style="font-size:12px;font-weight:400;color:inherit;margin-left:2px;">' + (card.issues === 1 ? 'issue' : 'issues') + '</span></div>';
                                 healthGrid.appendChild(div);
                                 return;
                             }
                             div.className = 'health-card ' + card.class;
-                            div.innerHTML = 
+                            div.innerHTML = cardTitle(card.label) +
                                 '<div class="health-value ' + card.class + '">' + card.value + '<span style="font-size:14px;font-weight:400;color:inherit;margin-left:2px;">' + card.unit + '</span></div>' +
-                                '<div class="health-label">' + card.label + '</div>' +
-                                '<div class="health-sub">' + card.sub + '</div>';
+                                (card.sub ? '<div class="health-sub">' + card.sub + '</div>' : '');
                             healthGrid.appendChild(div);
                         });
 
